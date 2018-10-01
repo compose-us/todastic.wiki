@@ -14,6 +14,6 @@ const result = flattenTodos(list)
 console.log(result.join("\n"));
 
 function flattenTodos(list) {
-  return list.reduce((all, item) => [...all, item, ...allChildren(item.children)], []);
+  return list.reduce((all, item) => [...all, item, ...flattenTodos(item.children)], []);
 }
 ```
