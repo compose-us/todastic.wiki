@@ -17,3 +17,32 @@ function flattenTodos(list) {
   return list.reduce((all, item) => [...all, item, ...flattenTodos(item.children)], []);
 }
 ```
+
+## Track times of all todos in a tree
+
+```js
+const result = flattenTodos(list)
+  .reduce((trackedTimes, todo) => [...trackedTimes, ...todo.trackedTimes], [])
+  .reduce((seconds, entry) => seconds + timeToSeconds(entry.trackedTime), 0);
+
+console.log(secondsToTime(result));
+
+function secondsToTime(seconds) {
+  const h = Math.floor(seconds / 60 / 60);
+  const m = Math.floor((seconds % (60 * 60)) / 60);
+  const s = seconds % 60;
+  return `${h}:${m}:${s}`;
+}
+
+function timeToSeconds(time) {
+  const [hours, minutes, seconds] = time.split(':').map(num => parseInt(num));
+  return hours * 60 * 60 + minutes * 60 + seconds;
+}
+
+function flattenTodos(list) {
+  return list.reduce(
+    (all, item) => [...all, item, ...flattenTodos(item.children)],
+    []
+  );
+}
+```
