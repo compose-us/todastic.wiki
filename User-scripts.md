@@ -21,24 +21,25 @@ function flattenTodos(list) {
 }
 ```
 
-## Track times of all todos in a tree
+## Track times of all todos in a tree and return it as an alert
 
 ```js
 const result = flattenTodos(list)
   .reduce((trackedTimes, todo) => [...trackedTimes, ...todo.trackedTimes], [])
   .reduce((seconds, entry) => seconds + timeToSeconds(entry.trackedTime), 0);
 
-console.log(secondsToTime(result));
+alert(`Time tracked: ${secondsToTime(result)} (${result / 60 / 60 / 8} workdays [w/ 8 hours per day])`);
 
 function secondsToTime(seconds) {
   const h = Math.floor(seconds / 60 / 60);
   const m = Math.floor((seconds % (60 * 60)) / 60);
   const s = seconds % 60;
-  return `${h}:${m}:${s}`;
+  const nf = n => `${n < 10 ? "0" : ""}${n}`;
+  return [h, m, s].map(nf).join(":");
 }
 
 function timeToSeconds(time) {
-  const [hours, minutes, seconds] = time.split(':').map(num => parseInt(num));
+  const [hours, minutes, seconds] = time.split(":").map(num => parseInt(num));
   return hours * 60 * 60 + minutes * 60 + seconds;
 }
 
