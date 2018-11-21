@@ -50,3 +50,44 @@ function flattenTodos(list) {
   );
 }
 ```
+
+## Onsite times
+
+When adding `"onsite": true` to a tracked time, it will fall into a different bucket through this script, which alerts all resulting trackers and their respective times.
+
+```
+const userTimes = flattenTodos(list)
+  .reduce((trackedTimes, todo) => [...trackedTimes, ...todo.trackedTimes], [])
+  .reduce((acc, entry) => ({
+    ...acc,
+    [entry.tracker]: (acc[entry.tracker] || 0) + (!entry.onsite ? timeToSeconds(entry.trackedTime) : 0),
+    [entry.tracker + "-onsite"]: (acc[entry.tracker + "-onsite"] || 0) + (entry.onsite ? timeToSeconds(entry.trackedTime) : 0)
+  }), {});
+
+const str = Object.keys(userTimes).reduce((str, name) => {
+  const result = userTimes[name];
+  return `${str}\n${name}: ${secondsToTime(result)} (${result / 60 / 60 / 8} workdays [w/ 8 hours per day])`
+}, "");
+
+alert(`Time tracked:\n${str}`);
+
+function secondsToTime(seconds) {
+  const h = Math.floor(seconds / 60 / 60);
+  const m = Math.floor((seconds % (60 * 60)) / 60);
+  const s = seconds % 60;
+  const nf = n => `${n < 10 ? "0" : ""}${n}`;
+  return [h, m, s].map(nf).join(":");
+}
+
+function timeToSeconds(time) {
+  const [hours, minutes, seconds] = time.split(":").map(num => parseInt(num));
+  return hours * 60 * 60 + minutes * 60 + seconds;
+}
+
+function flattenTodos(list) {
+  return list.reduce(
+    (all, item) => [...all, item, ...flattenTodos(item.children)],
+    []
+  );
+}
+```
