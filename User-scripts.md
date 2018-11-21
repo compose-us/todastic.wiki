@@ -55,7 +55,7 @@ function flattenTodos(list) {
 
 When adding `"onsite": true` to a tracked time, it will fall into a different bucket through this script, which alerts all resulting trackers and their respective times.
 
-```
+```js
 const userTimes = flattenTodos(list)
   .reduce((trackedTimes, todo) => [...trackedTimes, ...todo.trackedTimes], [])
   .reduce((acc, entry) => ({
