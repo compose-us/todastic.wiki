@@ -21,6 +21,43 @@ function flattenTodos(list) {
 }
 ```
 
+## Show all tracked times in chronological order
+
+```js
+const history = flattenTodos(list)
+  .reduce((trackedTimes, todo) => [...trackedTimes, ...todo.trackedTimes], [])
+  .sort((timeA, timeB) => timeA.date.localeCompare(timeB.date))
+  .reduce((acc, entry) => {
+    return [
+      ...acc,
+      { time: timeToSeconds(entry.trackedTime), str: `${entry.tracker} - ${entry.date} - ${entry.trackedTime}` }
+    ];
+  }, []);
+
+console.log(
+  `Time tracked:\n${history.map(e => e.str).join("\n")}\n(in sum: ${secondsToTime(
+    history.map(e => e.time).reduce((acc, e) => acc + e, 0)
+  )})`
+);
+
+function secondsToTime(seconds) {
+  const h = Math.floor(seconds / 60 / 60);
+  const m = Math.floor((seconds % (60 * 60)) / 60);
+  const s = seconds % 60;
+  const nf = n => `${n < 10 ? "0" : ""}${n}`;
+  return [h, m, s].map(nf).join(":");
+}
+
+function timeToSeconds(time) {
+  const [hours, minutes, seconds] = time.split(":").map(num => parseInt(num));
+  return hours * 60 * 60 + minutes * 60 + seconds;
+}
+
+function flattenTodos(list) {
+  return list.reduce((all, item) => [...all, item, ...flattenTodos(item.children)], []);
+}
+```
+
 ## Track times of all todos in a tree and return it as an alert
 
 ```js
