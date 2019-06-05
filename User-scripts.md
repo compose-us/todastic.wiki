@@ -97,14 +97,15 @@ const userTimes = flattenTodos(list)
   .reduce((trackedTimes, todo) => [...trackedTimes, ...todo.trackedTimes], [])
   .reduce((acc, entry) => ({
     ...acc,
+    _all: acc._all + timeToSeconds(entry.trackedTime),
     [entry.tracker]: (acc[entry.tracker] || 0) + (!entry.onsite ? timeToSeconds(entry.trackedTime) : 0),
     [entry.tracker + "-onsite"]: (acc[entry.tracker + "-onsite"] || 0) + (entry.onsite ? timeToSeconds(entry.trackedTime) : 0)
-  }), {});
+  }), {_all: 0});
 
-const str = Object.keys(userTimes).reduce((str, name) => {
+const str = Object.keys(userTimes).filter(key => key !== "_all").reduce((str, name) => {
   const result = userTimes[name];
   return `${str}\n${name}: ${secondsToTime(result)} (${result / 60 / 60 / 8} workdays [w/ 8 hours per day])`
-}, "");
+}, `Total time tracked: ${secondsToTime(userTimes._all)}\n`);
 
 alert(`Time tracked:\n${str}`);
 
